@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 产物
+out/
+交付包/
+*.zip
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/
+
+# 评审 / 临时
+.review/
+*.log

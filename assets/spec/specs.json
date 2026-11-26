@@ -1,0 +1,645 @@
+{
+  "schema_version": "1.1",
+  "description": "AppGallery 上架素材规格事实源。所有校验、生成、矩阵扫描共用此文件。",
+  "source_refs": {
+    "requirement": "《需求说明文件》第六节（项目提供，作为 requirement 级依据）",
+    "agc_doc": "华为 AGC 应用素材规格（以后台上传页实时校验为准）",
+    "checked_at": "2026-11-02"
+  },
+  "source_legend": {
+    "requirement": "直接来自《需求说明文件》第六节，不得改动",
+    "default": "需求未明确，采用 AGC 常规默认值，可由用户覆盖"
+  },
+  "rules": {
+    "direction_consistency": "同一设备类型下，介绍视频的方向必须与介绍截图的方向一致。",
+    "watch_shared_assets": "运动手表与智能手表共用一套素材，统一在手表页签上传。",
+    "icon_shared_from": [
+      "phone"
+    ],
+    "icon_shared_devices": [
+      "tablet",
+      "pc"
+    ],
+    "counting": "unicode_code_point",
+    "counting_note": "字符计数按 Unicode 码点计，汉字与标点各计 1，英文每字符计 1，首尾空白 trim 后计数。",
+    "screenshot_selection_mode": "both",
+    "screenshot_selection": "默认 both（按需求文档：横向、竖向均为必传，各自报缺口）；可切换 either（AGC 实际可能只需其一）。"
+  },
+  "text_limits": {
+    "short_description": {
+      "source": "requirement",
+      "label": {
+        "zh": "一句话简介",
+        "en": "Short description"
+      },
+      "zh": {
+        "max_chars": 17
+      },
+      "en": {
+        "max_chars": 80
+      }
+    },
+    "app_description": {
+      "source": "requirement",
+      "label": {
+        "zh": "应用介绍",
+        "en": "App description"
+      },
+      "min_chars": 100,
+      "max_chars": 8000
+    },
+    "release_notes": {
+      "source": "requirement",
+      "label": {
+        "zh": "版本特性与测试说明",
+        "en": "Release notes / test notes"
+      },
+      "default_site": "chinese_mainland",
+      "chinese_mainland": {
+        "max_chars": 500
+      },
+      "non_chinese_mainland": {
+        "max_chars": 1000
+      }
+    },
+    "app_name": {
+      "source": "default",
+      "label": {
+        "zh": "应用名称",
+        "en": "App name"
+      },
+      "max_chars": 64,
+      "forbidden_chars": "<>\\/:*?\"|"
+    },
+    "keywords": {
+      "source": "default",
+      "label": {
+        "zh": "关键词",
+        "en": "Keywords"
+      },
+      "min": 3,
+      "max": 5,
+      "max_chars_each": 10
+    }
+  },
+  "devices": {
+    "phone": {
+      "label": {
+        "zh": "手机",
+        "en": "Phone"
+      },
+      "icon": {
+        "id": "icon",
+        "label": {
+          "zh": "应用图标",
+          "en": "App icon"
+        },
+        "required": true,
+        "source": "requirement",
+        "count": {
+          "min": 1,
+          "max": 1
+        },
+        "shape": "square",
+        "dimensions": [
+          [
+            216,
+            216
+          ],
+          [
+            1024,
+            1024
+          ]
+        ],
+        "upload_size": [
+          216,
+          216
+        ],
+        "design_size": [
+          1024,
+          1024
+        ],
+        "format_note": "上传用 216×216；1024×1024 为设计稿尺寸",
+        "formats": [
+          "png"
+        ],
+        "max_size_mb": 3,
+        "animated_allowed": false,
+        "transparent_required": false
+      },
+      "screenshots": [
+        {
+          "id": "landscape",
+          "label": {
+            "zh": "横向截图",
+            "en": "Landscape screenshots"
+          },
+          "required": true,
+          "selection_group": "screenshots",
+          "source": "requirement",
+          "count": {
+            "min": 3,
+            "max": 10
+          },
+          "orientation": "landscape",
+          "aspect_ratio": "16:9",
+          "aspect_tolerance": 0.02,
+          "min_size": [
+            1280,
+            720
+          ],
+          "dimensions": [
+            [
+              1920,
+              1080
+            ]
+          ],
+          "formats": [
+            "png",
+            "jpg",
+            "jpeg",
+            "webp"
+          ],
+          "format_source": "default",
+          "transparent_required": false,
+          "max_size_mb": 5
+        },
+        {
+          "id": "portrait",
+          "label": {
+            "zh": "竖向截图",
+            "en": "Portrait screenshots"
+          },
+          "required": true,
+          "selection_group": "screenshots",
+          "source": "requirement",
+          "count": {
+            "min": 3,
+            "max": 10
+          },
+          "orientation": "portrait",
+          "aspect_ratio": "9:16",
+          "aspect_tolerance": 0.02,
+          "min_size": [
+            720,
+            1280
+          ],
+          "dimensions": [
+            [
+              1080,
+              1920
+            ]
+          ],
+          "formats": [
+            "png",
+            "jpg",
+            "jpeg",
+            "webp"
+          ],
+          "format_source": "default",
+          "transparent_required": false,
+          "max_size_mb": 5
+        }
+      ],
+      "video": {
+        "id": "video",
+        "label": {
+          "zh": "介绍视频",
+          "en": "Promo video"
+        },
+        "required": false,
+        "source": "requirement",
+        "count": {
+          "min": 0,
+          "max": 3
+        },
+        "orientation": "both",
+        "aspect_ratio": [
+          "16:9",
+          "9:16"
+        ],
+        "dimensions": [
+          [
+            1280,
+            720
+          ],
+          [
+            720,
+            1280
+          ]
+        ],
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "max_size_mb": 500,
+        "duration_sec": {
+          "min": 15,
+          "max": 120
+        }
+      }
+    },
+    "tablet": {
+      "label": {
+        "zh": "平板",
+        "en": "Tablet"
+      },
+      "icon": {
+        "id": "icon",
+        "label": {
+          "zh": "应用图标（同手机）",
+          "en": "App icon (same as phone)"
+        },
+        "required": true,
+        "source": "requirement",
+        "count": {
+          "min": 1,
+          "max": 1
+        },
+        "shape": "square",
+        "dimensions": [
+          [
+            216,
+            216
+          ],
+          [
+            1024,
+            1024
+          ]
+        ],
+        "upload_size": [
+          216,
+          216
+        ],
+        "design_size": [
+          1024,
+          1024
+        ],
+        "format_note": "上传用 216×216；1024×1024 为设计稿尺寸",
+        "formats": [
+          "png"
+        ],
+        "max_size_mb": 3,
+        "animated_allowed": false,
+        "transparent_required": false
+      },
+      "screenshots": [
+        {
+          "id": "landscape",
+          "label": {
+            "zh": "横向截图",
+            "en": "Landscape screenshots"
+          },
+          "required": true,
+          "selection_group": "screenshots",
+          "source": "requirement",
+          "count": {
+            "min": 3,
+            "max": 10
+          },
+          "orientation": "landscape",
+          "aspect_ratio": "3:2",
+          "aspect_tolerance": 0.02,
+          "min_size": [
+            1280,
+            853
+          ],
+          "dimensions": [
+            [
+              1920,
+              1280
+            ]
+          ],
+          "formats": [
+            "png",
+            "jpg",
+            "jpeg",
+            "webp"
+          ],
+          "format_source": "default",
+          "transparent_required": false,
+          "max_size_mb": 5
+        },
+        {
+          "id": "portrait",
+          "label": {
+            "zh": "竖向截图",
+            "en": "Portrait screenshots"
+          },
+          "required": true,
+          "selection_group": "screenshots",
+          "source": "requirement",
+          "count": {
+            "min": 3,
+            "max": 10
+          },
+          "orientation": "portrait",
+          "aspect_ratio": "2:3",
+          "aspect_tolerance": 0.02,
+          "min_size": [
+            853,
+            1280
+          ],
+          "dimensions": [
+            [
+              1280,
+              1920
+            ]
+          ],
+          "formats": [
+            "png",
+            "jpg",
+            "jpeg",
+            "webp"
+          ],
+          "format_source": "default",
+          "transparent_required": false,
+          "max_size_mb": 5
+        }
+      ],
+      "video": {
+        "id": "video",
+        "label": {
+          "zh": "介绍视频",
+          "en": "Promo video"
+        },
+        "required": false,
+        "source": "default",
+        "count": {
+          "min": 0,
+          "max": 3
+        },
+        "orientation": "both",
+        "aspect_ratio": [
+          "16:9",
+          "9:16"
+        ],
+        "dimensions": [
+          [
+            1280,
+            720
+          ],
+          [
+            720,
+            1280
+          ]
+        ],
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "max_size_mb": 500,
+        "duration_sec": {
+          "min": 15,
+          "max": 120
+        }
+      }
+    },
+    "pc": {
+      "label": {
+        "zh": "PC",
+        "en": "PC"
+      },
+      "icon": {
+        "id": "icon",
+        "label": {
+          "zh": "应用图标（同手机）",
+          "en": "App icon (same as phone)"
+        },
+        "required": true,
+        "source": "requirement",
+        "count": {
+          "min": 1,
+          "max": 1
+        },
+        "shape": "square",
+        "dimensions": [
+          [
+            216,
+            216
+          ],
+          [
+            1024,
+            1024
+          ]
+        ],
+        "upload_size": [
+          216,
+          216
+        ],
+        "design_size": [
+          1024,
+          1024
+        ],
+        "format_note": "上传用 216×216；1024×1024 为设计稿尺寸",
+        "formats": [
+          "png"
+        ],
+        "max_size_mb": 3,
+        "animated_allowed": false,
+        "transparent_required": false
+      },
+      "screenshots": [
+        {
+          "id": "app_intro",
+          "label": {
+            "zh": "应用介绍截图",
+            "en": "App intro screenshots"
+          },
+          "required": true,
+          "source": "requirement",
+          "count": {
+            "min": 3,
+            "max": 10
+          },
+          "orientation": "landscape",
+          "aspect_ratio": "16:9",
+          "aspect_tolerance": 0.02,
+          "min_size": [
+            1280,
+            720
+          ],
+          "dimensions": [
+            [
+              1920,
+              1080
+            ]
+          ],
+          "formats": [
+            "png",
+            "jpg",
+            "jpeg",
+            "webp"
+          ],
+          "format_source": "default",
+          "transparent_required": false,
+          "max_size_mb": 5
+        }
+      ],
+      "video": {
+        "id": "video",
+        "label": {
+          "zh": "介绍视频",
+          "en": "Promo video"
+        },
+        "required": false,
+        "source": "default",
+        "count": {
+          "min": 0,
+          "max": 3
+        },
+        "orientation": "both",
+        "aspect_ratio": [
+          "16:9",
+          "9:16"
+        ],
+        "dimensions": [
+          [
+            1280,
+            720
+          ],
+          [
+            720,
+            1280
+          ]
+        ],
+        "formats": [
+          "mov",
+          "mp4"
+        ],
+        "max_size_mb": 500,
+        "duration_sec": {
+          "min": 15,
+          "max": 120
+        }
+      }
+    },
+    "watch": {
+      "label": {
+        "zh": "手表",
+        "en": "Watch"
+      },
+      "note": "运动手表与智能手表共用一套素材，统一在手表页签上传。",
+      "icon": {
+        "id": "icon",
+        "label": {
+          "zh": "应用图标（需透明背景）",
+          "en": "App icon (transparent background required)"
+        },
+        "required": true,
+        "source": "requirement",
+        "count": {
+          "min": 1,
+          "max": 1
+        },
+        "shape": "square",
+        "dimensions": [
+          [
+            216,
+            216
+          ],
+          [
+            1024,
+            1024
+          ]
+        ],
+        "upload_size": [
+          216,
+          216
+        ],
+        "design_size": [
+          1024,
+          1024
+        ],
+        "format_note": "上传用 216×216；1024×1024 为设计稿尺寸",
+        "formats": [
+          "png"
+        ],
+        "max_size_mb": 3,
+        "animated_allowed": false,
+        "transparent_required": true
+      },
+      "screenshots": [
+        {
+          "id": "app_intro",
+          "label": {
+            "zh": "应用介绍截图",
+            "en": "App intro screenshots"
+          },
+          "required": true,
+          "source": "requirement",
+          "count": {
+            "min": 4,
+            "max": 8
+          },
+          "orientation": "square",
+          "aspect_ratio": "1:1",
+          "aspect_tolerance": 0.02,
+          "min_size": [
+            840,
+            840
+          ],
+          "dimensions": [
+            [
+              840,
+              840
+            ]
+          ],
+          "formats": [
+            "png"
+          ],
+          "max_size_mb": 2,
+          "format_source": "requirement",
+          "transparent_required": false,
+          "official_formats": [
+            "png",
+            "jpg",
+            "jpeg"
+          ]
+        }
+      ],
+      "video": null
+    }
+  },
+  "poster_presets": {
+    "source": "default",
+    "sizes": [
+      {
+        "id": "portrait",
+        "label": {
+          "zh": "竖版",
+          "en": "Portrait"
+        },
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "id": "square",
+        "label": {
+          "zh": "方版",
+          "en": "Square"
+        },
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "id": "landscape",
+        "label": {
+          "zh": "横版",
+          "en": "Landscape"
+        },
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "note": "需求未定义海报尺寸，此为开箱默认，用户可自填任意尺寸。"
+  },
+  "official_diff_notes": [
+    "手机/PC 截图张数：需求为 3-10；AGC 官方（2026-01）为 3-5。本文件按需求保留，若以 AGC 后台实时校验为准请调整 count。",
+    "平板截图分辨率：需求为 3:2 1920×1280 / 2:3 1280×1920；官方将手机与平板合并为 16:9 1920×1080 / 9:16 1080×1920。",
+    "手表截图格式：需求为 PNG；官方允许 PNG/JPG/JPEG（见 official_formats，可按需切换 formats）。",
+    "介绍视频数量：需求为 0-3（可选）；官方为一旦提供则 1-3。",
+    "截图单张体积：需求未写明，已按官方补 max_size_mb=5（手表沿用 2MB）。",
+    "截图尺寸：本文件采用「比例 + 最小边 + 体积」模型（aspect_ratio + min_size），不再要求精确像素；推荐尺寸见 dimensions。"
+  ]
+}

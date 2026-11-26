@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>video-runner</title>
+</head>
+<body>
+<script src="./frame-engine.js"></script>
+<script src="./muxers.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function b64(u8) {
+    var s = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < u8.length; i += chunk) {
+      s += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    }
+    return btoa(s);
+  }
+
+  window.__renderVideo = async function (opts) {
+    var W = opts.width, H = opts.height, fps = opts.fps;
+    var durationMs = opts.durationMs;
+    var totalFrames = Math.max(1, Math.round(durationMs / 1000 * fps));
+
+    var images = [];
+    var srcs = opts.imageDataUrls || [];
+    for (var i = 0; i < srcs.length; i++) {
+      var img = new Image();
+      img.src = srcs[i];
+      await img.decode();
+      images.push(img);
+    }
+
+    var canvas = new OffscreenCanvas(W, H);
+    var ctx = canvas.getContext('2d', { alpha: false });
+    var cfg = {
+      width: W, height: H, fps: fps, durationMs: durationMs,
+      style: opts.style, title: opts.title, subtitle: opts.subtitle,
+      features: opts.features, images: images, seed: opts.seed || 7,
+      bgTop: opts.bgTop, bgBottom: opts.bgBottom, accent: opts.accent
+    };
+
+    if (typeof VideoEncoder === 'undefined') {
+      throw new Error('VideoEncoder 不可用（需安全上下文且浏览器支持 WebCodecs）');
+    }
+
+    var error = null;
+    var chunks = [];
+    var enc = new VideoEncoder({
+      output: function (c) {
+        var buf = new Uint8Array(c.byteLength);
+        c.copyTo(buf);
+        chunks.push({ data: buf, key: c.type === 'key', ts: c.timestamp });
+      },
+      error: function (e) { error = e; }
+    });
+    enc.configure({ codec: 'vp09.00.10.08', width: W, height: H,
+                    bitrate: opts.bitrate || 3000000, framerate: fps });
+
+    var gop = Math.max(1, Math.round(fps * 2));
+    var frameDurUs = Math.round(1000000 / fps);
+    for (var f = 0; f < totalFrames; f++) {
+      var tMs = f / fps * 1000;
+      FrameEngine.renderFrame(ctx, tMs, cfg);
+      var vf = new VideoFrame(canvas, { timestamp: Math.round(f * 1000000 / fps), duration: frameDurUs });
+      enc.encode(vf, { keyFrame: (f % gop === 0) });
+      vf.close();
+      if (enc.encodeQueueSize > 12) {
+        await new Promise(function (r) { setTimeout(r, 0); });
+      }
+    }
+    await enc.flush();
+    enc.close();
+    if (error) { throw error; }
+
+    var mp4 = new VideoMuxers.MP4Muxer({ width: W, height: H, fps: fps });
+    for (var m = 0; m < chunks.length; m++) mp4.addFrame(chunks[m].data);
+    var mp4bytes = mp4.finalize();
+
+    var webm = new VideoMuxers.WebMMuxer({ width: W, height: H, fps: fps });
+    for (var w = 0; w < chunks.length; w++) {
+      webm.addFrame(chunks[w].data, chunks[w].key, Math.round(w * 1000 / fps));
+    }
+    var webmBytes = webm.finalize();
+
+    var samples = [];
+    var idxs = opts.frameIndices || [];
+    for (var s = 0; s < idxs.length; s++) {
+      var idx = Math.max(0, Math.min(totalFrames - 1, idxs[s]));
+      FrameEngine.renderFrame(ctx, idx / fps * 1000, cfg);
+      var blob = await canvas.convertToBlob({ type: 'image/png' });
+      var ab = await blob.arrayBuffer();
+      samples.push({ index: idx, dataUrl: 'data:image/png;base64,' + b64(new Uint8Array(ab)) });
+    }
+
+    return {
+      frames: totalFrames, fps: fps,
+      mp4: b64(mp4bytes), webm: b64(webmBytes),
+      size: { mp4: mp4bytes.length, webm: webmBytes.length },
+      samples: samples
+    };
+  };
+})();
+</script>
+</body>
+</html>

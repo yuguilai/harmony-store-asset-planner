@@ -1,0 +1,14 @@
+# harmony-store-asset-planner 运行时依赖
+#
+# 环境要求：Python 3.10+
+# 核心（必须）：
+Pillow>=10.0                # 图片读取 / 合成 / 元数据 / 透明与空白检测
+# 可选（按能力启用）：
+python-docx>=1.0            # Word 导出（--output markdown+word 时需要）
+playwright>=1.40            # SVG 高保真渲染 + 视频编码（不装则 SVG 走纯 Python 兜底，视频不可用）
+#
+# 安装 playwright 后还需安装浏览器：
+#   python -m playwright install chromium
+#
+# 说明：不安装 playwright 时，图标位图仍可用 svg_fallback 引擎渲染；
+# 但含复杂元素（径向渐变/滤镜/图片）时会降级并告警，视频模块不可用。
